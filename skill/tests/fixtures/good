@@ -1,0 +1,39 @@
+#!/bin/sh
+# Keeps every promise that check-cli can look at.
+json=0; previous=; bad=
+for word in "$@"; do
+  case "$previous $word" in "--format json") json=1 ;; esac
+  case "$word" in --format|--help|--version|--no-input|list|delete|json|text) ;; *) bad=$word ;; esac
+  previous=$word
+done
+refuse() { # name, message
+  if [ $json = 1 ]; then printf '{"error": "%s", "message": "%s"}\n' "$1" "$2" >&2; else echo "error: $2" >&2; fi
+  exit 2
+}
+[ -z "$bad" ] || refuse not_understood "$bad is unknown. Accepted: list, delete, --format, --no-input, --help, --version"
+case "$1 $2" in
+  "list --help") echo "List the notes. It changes nothing."; echo "usage: good list [--format json]" ;;
+  "delete --help") echo "Delete a note. It cannot be undone."; echo "usage: good delete <name> [options]" ;;
+  "--help "*) cat <<'H'
+Keep a list of notes.
+
+usage: good <command> [options]
+
+commands:
+  list      List the notes. It changes nothing
+  delete    Delete a note. It cannot be undone
+
+options:
+  --format text|json   output format (default text)
+  --no-input           never ask, fail instead
+  --help, --version
+
+exit codes: 0 done, 1 no, 2 bad usage, 3 failed
+It reads AI_AGENT, and then drops its animations.
+example: good list --format json
+H
+  ;;
+  "--version "*) echo "good 1.0.0" ;;
+  "list "*) if [ $json = 1 ]; then echo '{"notes": []}'; else echo "0 notes"; fi ;;
+  *) refuse needs_agreement "nothing was deleted: the user has to agree first" ;;
+esac

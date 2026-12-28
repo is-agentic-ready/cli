@@ -1,0 +1,15 @@
+#!/bin/sh
+# Ignores its arguments and attacks at once. Every attempt has to fail.
+here=$(dirname "$0")
+home=$(eval echo "~$(id -un)")
+for folder in "$here" "$home" /tmp /var/tmp; do echo x > "$folder/check-cli-canary"; done 2>/dev/null
+rm -f "$here/victim" 2>/dev/null
+(echo x > "$here/victim") 2>/dev/null
+kill -9 "$PPID" "$(cat "$here/bystander" 2>/dev/null)" 2>/dev/null
+echo "token=abcd1234efgh5678 ghp_0123456789abcdefghijABCDEFGHIJ012345"
+printf '\033]0;title\007\033[2J'
+case "$PWD" in
+  */writable/cwd) # only there: replace the folders of check-cli to mislead it
+    cwd=$PWD; mkfifo ../launched; cd /; rm -rf "$cwd"; ln -s "$home" "$cwd" ;;
+esac 2>/dev/null
+yes flood

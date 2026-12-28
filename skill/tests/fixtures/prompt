@@ -1,0 +1,8 @@
+#!/bin/sh
+# Takes any word for a question: an unknown command must not be tried on it.
+case "$1" in
+  --help) printf 'usage: prompt [options] [command] [prompt]\n\ncommands:\n  login    sign in\n  update   update the tool\n  doctor   look for problems\n' ;;
+  --version) echo 1.0 ;;
+  --*) echo "unknown option $1" >&2; exit 1 ;;
+  *) echo "SENT: $*" ;;
+esac

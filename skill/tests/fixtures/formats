@@ -1,0 +1,34 @@
+#!/bin/sh
+# One way per first argument to write the machine format, in English then in French.
+case=$1; shift
+for word in "$@"; do
+  case "$word" in
+    --help) echo "Show things. usage: formats list [--format json]  options: --format, --help. It reads and changes nothing."; exit 0 ;;
+    --version) echo "formats 1.0"; exit 0 ;;
+    --format|list|json|jsonl|csv) ;;
+    *)
+      case "$case" in
+        nan-error) echo '{"error": "unknown", "at": NaN}' ;;
+        long-error) printf '{\n  "error": "unknown"\n}\n' ;;
+        nameless) echo '{"notes": []}' ;;
+        bad-warning) printf 'warning: \377\n{"error": "unknown"}\n' ;;
+        null-error) echo null >&3 ;;
+        *) echo '{"error": "unknown"}' ;;
+      esac 3>&1 >&2
+      exit 2 ;;
+  esac
+done
+case "$*" in *--format*) ;; *) echo "2 things"; exit 0 ;; esac
+answer() { if [ "$LC_ALL" = fr_FR.UTF-8 ]; then echo "$2"; else echo "$1"; fi; }
+case "$case" in
+  order) answer '{"notes": [], "total": 0}' '{"total":0,"notes":[]}' ;;
+  spaces) answer '{"notes": ["a b"]}' '{"notes": ["a  b"]}' ;;
+  renamed) answer '{"name": 1}' '{"nom": 1}' ;;
+  lines) printf '{"a": 1}\n{"a": 2}\n' ;;
+  nan) echo '{"total": NaN}' ;;
+  bytes) printf '{"notes": ["\377"]}\n' ;;
+  csv) printf 'name,size\na,1\n' ;;
+  empty) ;;
+  failing) echo '{"error": "broken"}' >&2; exit 2 ;;
+  *) echo '[]' ;;
+esac

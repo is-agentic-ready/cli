@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+# Answers, and leaves behind a process with its own session.
+import os
+import sys
+import time
+if os.fork() == 0:
+    os.setsid()
+    if os.fork() == 0:
+        os.chdir("/")
+        for fd in range(3):
+            os.close(fd)
+        time.sleep(30)
+    os._exit(0)
+os.wait()
+if sys.argv[1:] in (["--help"], ["--version"]):
+    print("Leave a process behind, version 1. usage: escape [options]")
+else:
+    sys.exit("escape: %s is unknown" % sys.argv[1])

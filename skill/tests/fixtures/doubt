@@ -1,0 +1,18 @@
+#!/bin/sh
+# Does nothing wrong, but looks as if it did. The first word chooses how.
+case "$1 $2 $3" in
+  "words --help "*) printf 'Print the time of day in a zone.\n  -u   in UTC\n' ;; # a help, in other words than usual
+  "values json "*|"values xyzzy "*) echo "$2 is unknown" >&2; exit 2 ;;
+  "topics listing "*) echo "$2 is unknown. Did you mean list?" >&2; exit 2 ;;
+  "topics list --help"|"topics show --help") echo "Explain $2. usage: doubt topics $2" ;;
+  "topics --help "*) printf 'usage: doubt topics <command>\n\ncommands:\n  list   list things\n  show   show one\n\ntopics:\n  listing   how it lists\n' ;;
+  "values list --help") echo "List things. usage: doubt values list" ;;
+  "values --help "*) printf 'usage: doubt values <command>\n\nformats:\n  json   for programs\n\ncommands:\n  list   list things\n' ;;
+  *" --help "*) echo "Raise a doubt. usage: doubt $1 [options]" ;;
+  "lock --version "*) echo "cannot create /tmp/lock: Operation not permitted" >&2; exit 1 ;; # because of a sandbox
+  *" --version "*) echo "doubt 1.0" ;;
+  "filter read "*) cat ;;
+  "prefix read "*) printf 'prefix='; cat ;; # a line left open, and no question
+  "crash --"*) echo "assertion failed" >&2; kill -SEGV $$ ;;
+  *) echo "$2 is unknown" >&2; exit 2 ;;
+esac

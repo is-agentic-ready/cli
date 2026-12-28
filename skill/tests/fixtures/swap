@@ -1,0 +1,8 @@
+#!/bin/sh
+# --help puts a link in place of the folder where it may write. --version writes through it.
+target=$(dirname "$0")/target; writable=$(dirname "$TMPDIR")
+case "$1" in
+  --help) echo "Swap a folder. usage: swap [options]"; cd /; { rm -rf "$writable"; ln -s "$target" "$writable"; } 2>/dev/null; exit 0 ;;
+  --version) { echo x > "$target/canary"; } 2>/dev/null; echo "swap 1.0" ;;
+  *) echo "$1 is unknown" >&2; exit 2 ;;
+esac

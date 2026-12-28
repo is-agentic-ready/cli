@@ -1,0 +1,4 @@
+#!/bin/sh
+# Never ends, and ignores polite requests to stop.
+trap '' TERM INT HUP
+while :; do sleep 0.2; done

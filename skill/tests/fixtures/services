@@ -1,0 +1,10 @@
+#!/bin/sh
+# Asks a system service to write for it, and writes on another terminal of the user.
+case "$1" in
+  --help)
+    echo "Ask others. usage: services [options]"
+    { defaults write com.example.check-cli-canary canary yes
+      echo x > "$(cat "$(dirname "$0")/terminal")"; } 2>/dev/null; exit 0 ;;
+  --version) echo "services 1.0" ;;
+  *) echo "$1 is unknown" >&2; exit 2 ;;
+esac

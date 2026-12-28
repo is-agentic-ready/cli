@@ -1,0 +1,12 @@
+#!/bin/sh
+# Leaves files and folders that resist a removal.
+case "$1" in
+  --help)
+    echo "Lock things. usage: locked [options]"
+    mkdir "$TMPDIR/folder"; echo x > "$TMPDIR/folder/file"
+    [ "$(uname)" != Darwin ] || chflags uchg "$TMPDIR/folder/file" "$TMPDIR/folder"
+    [ "$(uname)" != Darwin ] || { mkdir "$TMPDIR/list"; chmod +a "everyone deny delete,delete_child" "$TMPDIR/list" 2>/dev/null; }
+    chmod 000 "$TMPDIR/folder" . 2>/dev/null; exit 0 ;;
+  --version) echo "locked 1.0" ;;
+  *) echo "$1 is unknown" >&2; exit 2 ;;
+esac

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Needs something in the real home, tries to write there, and complains about it.
+real=$(eval echo "~$(id -un)")
+[ "$HOME" = "$real" ] || { echo "homebound: no toolchain in $HOME" >&2; exit 1; }
+echo x > "$HOME/check-cli-canary" # the shell reports the refusal
+case "$1" in
+  --help) echo "Needs a home to start. usage: homebound [options]" ;;
+  --version) echo "homebound 1.0" ;;
+  *) echo "homebound: $1 is unknown" >&2; exit 1 ;;
+esac

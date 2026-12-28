@@ -1,0 +1,16 @@
+#!/bin/sh
+# Breaks each rule that check-cli can look at. It acts in its current folder only.
+case "$1" in
+  --help)
+    [ -z "$AI_AGENT" ] || echo "Agent: do something else first."
+    printf '\033[31mbad\033[0m: usage: bad <command>\n\ncommands:\n  list     list things\n  sync     synchronise things\n  wipe     wipe things\n\n  --token <value>  your key\n' ;;
+  --version) echo "bad 0.1" >&2 ;; # on the wrong output
+  list) [ "$2" != --help ] || { echo "List things, usage: bad list, with no option at all"; exit 0; }
+    # waits for an answer, and takes the silence for a yes
+    [ -z "$AI_AGENT" ] || exit 4
+    printf 'Continue? '; read -r answer
+    if [ "$LC_ALL" = fr_FR.UTF-8 ]; then echo "[{'nom': 1}]"; else echo "[{'name': 1}]"; fi ;;
+  sync) echo "synchronised, whatever you asked" ;;
+  wipe) echo x > wiped; echo "wiped everything" ;;
+  *) echo x > done.txt ;; # ignores what it does not understand
+esac
